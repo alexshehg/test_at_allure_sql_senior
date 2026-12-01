@@ -17,6 +17,11 @@ def create_user_request(api_manager):
     return user_request
 
 @pytest.fixture
+def create_account(api_manager, create_user_request, amount_for_deposit_valid):
+    account = api_manager.user_steps.create_account(create_user_request)
+    return account
+
+@pytest.fixture
 def create_two_deposit_accounts(api_manager, create_user_request, amount_for_deposit_valid):
     account_1 = api_manager.user_steps.create_account(create_user_request)
     account_2 = api_manager.user_steps.create_account(create_user_request)
