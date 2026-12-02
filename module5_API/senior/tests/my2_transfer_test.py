@@ -5,6 +5,7 @@ from module5_API.senior.models.create_user_request import CreateUserRequest
 from module5_API.senior.models.transfer_account_request import TransferAccountRequest
 from module5_API.senior.db.crud.account_crud import AccountCrudDb as Account
 from sqlalchemy.orm import Session
+from module5_API.senior.utility.test_data import Calculation
 
 @pytest.mark.api
 class TestCreateAccount:
@@ -24,7 +25,9 @@ class TestCreateAccount:
         )
 
         response = api_manager.user_steps.transfer_account(create_user_request, transfer_account_request)
-        assert response.fromAccountIdBalance == pytest.approx(balance_account_first - amount_for_transfer_simple), 'Баланс пользователя, который отправлял денежные средства - не соответсвует ожидаемому'
+        assert response.fromAccountIdBalance == pytest.approx(
+    Calculation.sub_transfer(balance_account_first, amount_for_transfer_simple)
+), 'Баланс пользователя, который отправлял денежные средства - не соответсвует ожидаемому'
 
         db_session.refresh(account_first_from_db)
         db_session.refresh(account_second_from_db)
@@ -32,8 +35,12 @@ class TestCreateAccount:
         account_first_from_db = Account.get_account_by_id(db_session, account_first.id)
         account_second_from_db = Account.get_account_by_id(db_session, account_second.id)
 
-        assert account_first_from_db.balance == pytest.approx(balance_account_first - amount_for_transfer_simple), 'Баланс отправляющего не соответсвует ожидаемому'
-        assert account_second_from_db.balance == pytest.approx(balance_account_second + amount_for_transfer_simple), 'Баланс получающего не соответсвует ожидаемому'
+        assert account_first_from_db.balance == pytest.approx(
+    Calculation.sub_transfer(balance_account_first, amount_for_transfer_simple)
+), 'Баланс отправляющего не соответсвует ожидаемому'
+        assert account_second_from_db.balance == pytest.approx(
+    Calculation.sum_transfer(balance_account_second, amount_for_transfer_simple)
+), 'Баланс получающего не соответсвует ожидаемому'
 
     def test_transfer_on_second_account_invalid(self, db_session:Session, api_manager: ApiManager, create_user_request: CreateUserRequest, create_two_deposit_accounts: CreateAccountResponse):
         account_first, account_second = create_two_deposit_accounts
