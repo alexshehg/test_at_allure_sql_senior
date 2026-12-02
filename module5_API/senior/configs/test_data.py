@@ -1,0 +1,5 @@
+class AmountRanges:
+    DEPOSIT = (100.00, 5000.00)
+    TRANSFER = (1.00, 1000.00)
+    CREDIT = (1000.00, 10000.00)
+    REPAYMENT = (100.00, 10000.00)
